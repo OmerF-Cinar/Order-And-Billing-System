@@ -3,430 +3,647 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Order & Billing — Console</title>
-
-  <!-- Fonts -->
+  <title>OrderBilling — Demo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
-
-  <!-- TypeScript compiler (browser) -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/typescript/5.3.3/typescript.min.js"></script>
 
   <style>
     :root {
-      --bg:        #f5f4f0;
-      --surface:   #ffffff;
-      --border:    #e0ddd7;
-      --accent:    #2563eb;
-      --accent2:   #f97316;
-      --muted:     #9ca3af;
-      --text:      #1a1a2e;
-      --text-dim:  #6b7280;
-      --danger:    #ef4444;
-      --success:   #16a34a;
-      --radius:    4px;
-      --mono:      'Space Mono', monospace;
-      --display:   'Bebas Neue', sans-serif;
-      --body:      'Lato', sans-serif;
+      --ink:       #141210;
+      --paper:     #f7f5f0;
+      --cream:     #efe9dc;
+      --rule:      #d9d0c2;
+      --rust:      #c0451a;
+      --rust-pale: #fbeee8;
+      --forest:    #1e5c3a;
+      --forest-pale: #e5f2eb;
+      --gold:      #b8860b;
+      --gold-pale: #fdf7e3;
+      --dim:       #8a7f72;
+      --mono: 'DM Mono', monospace;
+      --serif: 'DM Serif Display', serif;
+      --sans: 'DM Sans', sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--body);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
-    /* ─── NOISE TEXTURE ─────────────────────────────────── */
-    body::before {
-      content: '';
-      position: fixed; inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
-      pointer-events: none; z-index: 0;
-    }
-
-    /* ─── HEADER ────────────────────────────────────────── */
-    header {
-      position: sticky; top: 0; z-index: 100;
-      border-bottom: 1px solid var(--border);
-      background: rgba(245,244,240,0.92);
-      backdrop-filter: blur(12px);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 40px; height: 64px;
-    }
-
-    .logo {
-      font-family: var(--display);
-      font-size: 26px; letter-spacing: 0.06em;
-      color: var(--text);
-    }
-    .logo span { color: var(--accent); }
-
-    .header-status {
-      display: flex; align-items: center; gap: 10px;
-      font-family: var(--mono); font-size: 11px; color: var(--muted);
-      letter-spacing: 0.1em;
-    }
-    .status-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-      animation: pulse 2.4s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: 0.6; transform: scale(0.85); }
-    }
-
-    /* ─── TABS ──────────────────────────────────────────── */
-    nav {
+    /* ── Masthead ── */
+    .masthead {
+      border-bottom: 3px double var(--ink);
+      padding: 0 48px;
       display: flex;
-      border-bottom: 1px solid var(--border);
-      padding: 0 40px;
-      background: var(--bg);
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 200;
     }
 
-    .tab {
-      background: none; border: none;
-      padding: 16px 22px;
-      font-family: var(--mono); font-size: 11px;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--muted); cursor: pointer;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
+    .brand {
+      font-family: var(--serif);
+      font-size: 22px;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .brand em {
+      font-style: italic;
+      color: var(--rust);
+    }
+    .brand-rule {
+      height: 18px;
+      width: 1px;
+      background: var(--dim);
+      display: inline-block;
+      margin: 0 8px;
+    }
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--forest);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── Nav Columns ── */
+    .nav-bar {
+      display: flex;
+      border-bottom: 1px solid var(--rule);
+      padding: 0 48px;
+      background: var(--cream);
+      gap: 2px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 14px 20px 11px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      cursor: pointer;
       transition: color 0.15s, border-color 0.15s;
-      display: flex; align-items: center; gap: 8px;
+      margin-bottom: -1px;
     }
-    .tab.active { color: var(--text); border-bottom-color: var(--accent); }
-    .tab:hover:not(.active) { color: var(--text-dim); }
-    .tab-icon { font-size: 14px; }
-
-    /* ─── LAYOUT ────────────────────────────────────────── */
-    main {
-      position: relative; z-index: 1;
-      padding: 36px 40px; max-width: 1140px;
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--rust);
     }
 
-    .panel { display: none; animation: fadein 0.2s ease; }
-    .panel.active { display: grid; }
-    @keyframes fadein {
-      from { opacity: 0; transform: translateY(10px); }
+    /* ── Content ── */
+    .content {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 48px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: rise 0.25s ease; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    .two-col { grid-template-columns: 1fr 1fr; gap: 24px; }
-    .two-col-wide { grid-template-columns: 1.25fr 1fr; gap: 24px; }
-
-    /* ─── CARDS ─────────────────────────────────────────── */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
+    /* ── Section heading ── */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .section-count {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
     }
 
-    .card-title {
-      font-family: var(--mono); font-size: 10px;
-      letter-spacing: 0.18em; text-transform: uppercase;
-      color: var(--muted); margin-bottom: 20px;
-      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    /* ── Two-column grid ── */
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .cols-asym { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; }
+
+    /* ── Panel cards ── */
+    .panel {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 28px;
+    }
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
     }
 
-    /* ─── FORM ELEMENTS ─────────────────────────────────── */
-    .field { margin-bottom: 16px; }
-
+    /* ── Forms ── */
+    .field { margin-bottom: 18px; }
     .field label {
       display: block;
-      font-family: var(--mono); font-size: 10px;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--text-dim); margin-bottom: 7px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 7px;
     }
-
-    .field input, .field select {
+    .field input,
+    .field select {
       width: 100%;
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 12px; color: var(--text);
-      font-family: var(--mono); font-size: 13px;
-      outline: none; transition: border-color 0.15s;
-      appearance: none; -webkit-appearance: none;
+      padding: 10px 13px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 13px;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
     }
-    .field input::placeholder { color: var(--muted); }
-    .field input:focus, .field select:focus { border-color: var(--accent); }
-    .field select { color: var(--text-dim); }
-    .field select.filled { color: var(--text); }
+    .field input::placeholder { color: var(--rule); }
+    .field input:focus,
+    .field select:focus { border-color: var(--ink); }
 
-    /* ─── BUTTONS ───────────────────────────────────────── */
+    /* ── Buttons ── */
     .btn {
-      display: inline-flex; align-items: center; gap: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       padding: 10px 20px;
-      font-family: var(--mono); font-size: 11px;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      border: none; border-radius: var(--radius);
-      cursor: pointer; transition: opacity 0.15s, transform 0.1s;
-      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1.5px solid transparent;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .btn:hover:not(:disabled) { opacity: 0.82; }
-    .btn:active:not(:disabled) { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-ink {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .btn-ink:hover:not(:disabled) { background: #2d2826; }
+    .btn-rust {
+      background: var(--rust);
+      color: #fff;
+      border-color: var(--rust);
+    }
+    .btn-rust:hover:not(:disabled) { background: #a53c18; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--dim);
+      border-color: var(--rule);
+    }
+    .btn-ghost:hover:not(:disabled) { color: var(--ink); border-color: var(--ink); }
+    .btn-sm { padding: 6px 12px; font-size: 10px; }
 
-    .btn-primary { background: var(--accent); color: #fff; font-weight: 700; }
-    .btn-danger  { background: var(--danger); color: #fff; }
-    .btn-ghost   {
-      background: transparent; color: var(--muted);
-      border: 1px solid var(--border);
-    }
-    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: var(--text-dim); opacity: 1; }
-    .btn-sm { padding: 7px 13px; font-size: 10px; }
+    .btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
-    /* ─── LIST ITEMS ────────────────────────────────────── */
-    .list { display: flex; flex-direction: column; gap: 8px; }
+    /* ── List items ── */
+    .entries { display: flex; flex-direction: column; gap: 1px; }
+    .entry {
+      padding: 14px 16px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.1s;
+    }
+    .entry:hover { background: var(--cream); }
+    .entry-left { display: flex; flex-direction: column; gap: 2px; }
+    .entry-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .entry-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+    .entry-id {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--rule);
+      margin-right: 6px;
+    }
 
-    .list-item {
-      background: var(--bg);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px 14px;
-      display: flex; justify-content: space-between; align-items: center;
+    /* ── Pills / chips ── */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
     }
-    .list-item-left { display: flex; flex-direction: column; gap: 3px; }
-    .list-item-name {
-      font-family: var(--mono); font-size: 13px; color: var(--text);
-    }
-    .list-item-sub {
-      font-family: var(--mono); font-size: 11px; color: var(--muted);
-    }
-    .id-badge {
-      color: var(--muted); margin-right: 8px; font-size: 11px;
-    }
+    .chip-green { background: var(--forest-pale); color: var(--forest); border: 1px solid #c2dfcc; }
+    .chip-rust  { background: var(--rust-pale);   color: var(--rust);   border: 1px solid #f0c4b4; }
+    .chip-gold  { background: var(--gold-pale);   color: var(--gold);   border: 1px solid #f0e08a; }
+    .chip-ink   { background: var(--cream);       color: var(--dim);    border: 1px solid var(--rule); }
 
-    /* ─── BADGE ─────────────────────────────────────────── */
-    .badge {
-      display: inline-block;
-      padding: 3px 9px; border-radius: 3px;
-      font-family: var(--mono); font-size: 10px;
-      letter-spacing: 0.08em; text-transform: uppercase;
-    }
-    .badge-green  { background: #dcfce7; color: var(--success); border: 1px solid #bbf7d0; }
-    .badge-yellow { background: #fef3c7; color: #92400e;       border: 1px solid #fde68a; }
-    .badge-accent { background: #dbeafe; color: var(--accent);  border: 1px solid #bfdbfe; }
-
-    /* ─── EMPTY STATE ───────────────────────────────────── */
+    /* ── Empty state ── */
     .empty {
-      text-align: center; padding: 40px 0;
-      font-family: var(--mono); font-size: 12px;
-      color: var(--border); letter-spacing: 0.08em;
+      text-align: center;
+      padding: 48px 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 16px;
+      color: var(--rule);
     }
 
-    /* ─── DIVIDER ───────────────────────────────────────── */
-    .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    /* ── Refresh row ── */
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .panel-header-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
 
-    /* ─── ORDER ITEMS BUILDER ───────────────────────────── */
-    .order-row {
-      display: flex; gap: 8px; align-items: center; margin-bottom: 8px;
+    /* ── Order builder ── */
+    .order-line {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
     }
-    .order-row select {
-      flex: 2; background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 9px 10px;
-      color: var(--muted); font-family: var(--mono); font-size: 12px;
-      outline: none; appearance: none;
+    .order-line select,
+    .order-line input {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 9px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
     }
-    .order-row select.filled { color: var(--text); }
-    .order-row select:focus { border-color: var(--accent); }
-    .order-row input {
-      flex: 1; background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 9px 10px;
-      color: var(--text); font-family: var(--mono); font-size: 12px;
+    .order-line select { flex: 3; }
+    .order-line input  { flex: 1; }
+    .order-line select:focus,
+    .order-line input:focus { border-color: var(--ink); }
+
+    hr.rule { border: none; border-top: 1px solid var(--rule); margin: 18px 0; }
+
+    /* ── Summary ── */
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+    .summary-line .val { color: var(--ink); font-weight: 500; }
+
+    /* ── Balance hero ── */
+    .bal-hero {
+      background: var(--cream);
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 20px 20px 16px;
+      margin-bottom: 20px;
+    }
+    .bal-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
+    .bal-value {
+      font-family: var(--serif);
+      font-size: 38px;
+      color: var(--forest);
+      line-height: 1;
+    }
+
+    /* ── Order result card ── */
+    .result-order-id {
+      font-family: var(--serif);
+      font-size: 42px;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .result-total {
+      font-family: var(--serif);
+      font-size: 28px;
+      color: var(--rust);
+      margin-bottom: 14px;
+    }
+    .result-item-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .result-item-row .item-name { color: var(--ink); }
+
+    /* ── Inline price editor ── */
+    .price-edit {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+    }
+    .price-edit input {
+      width: 90px;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
       outline: none;
     }
-    .order-row input:focus { border-color: var(--accent); }
 
-    /* ─── SUMMARY ROW ───────────────────────────────────── */
-    .summary-row {
-      display: flex; justify-content: space-between;
-      font-family: var(--mono); font-size: 12px;
-      color: var(--muted); margin-bottom: 6px;
-    }
-    .summary-row .value { color: var(--text); }
-
-    /* ─── ORDER RESULT ──────────────────────────────────── */
-    .order-result-id {
-      font-family: var(--display); font-size: 40px; letter-spacing: 0.05em;
-      color: var(--text); line-height: 1; margin-bottom: 6px;
-    }
-    .order-result-total {
-      font-family: var(--display); font-size: 28px;
-      color: var(--accent); margin-bottom: 12px;
-    }
-    .order-item-row {
-      display: flex; justify-content: space-between;
-      font-family: var(--mono); font-size: 12px;
-      color: var(--text-dim); padding: 7px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    /* ─── TOAST ─────────────────────────────────────────── */
+    /* ── Toast ── */
     #toast {
-      position: fixed; bottom: 32px; right: 32px;
-      padding: 13px 20px; border-radius: var(--radius);
-      font-family: var(--mono); font-size: 12px;
-      letter-spacing: 0.06em; z-index: 9999;
-      max-width: 360px; pointer-events: none;
-      transition: opacity 0.3s, transform 0.3s;
-      opacity: 0; transform: translateY(12px);
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      padding: 12px 20px;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      z-index: 9999;
+      max-width: 340px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s, transform 0.25s;
     }
     #toast.show { opacity: 1; transform: translateY(0); }
-    #toast.success { background: var(--success); color: #fff; }
-    #toast.error   { background: var(--danger);  color: #fff; }
+    #toast.ok  { background: var(--ink); color: var(--paper); }
+    #toast.err { background: var(--rust); color: #fff; }
 
-    /* ─── BALANCE HERO ──────────────────────────────────── */
-    .balance-hero {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 16px;
-    }
-    .balance-hero-label {
-      font-family: var(--mono); font-size: 10px;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--muted);
-    }
-    .balance-hero-value {
-      font-family: var(--display); font-size: 32px;
-      color: var(--accent); letter-spacing: 0.04em;
-    }
-
-    /* ─── PRODUCT ACTIONS ───────────────────────────────── */
-    .product-actions { display: flex; gap: 6px; align-items: center; }
-    .inline-edit {
-      display: flex; gap: 6px; align-items: center; margin-top: 10px;
-    }
-    .inline-edit input {
-      width: 100px; background: var(--bg);
-      border: 1px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 7px 10px; color: var(--text);
-      font-family: var(--mono); font-size: 12px; outline: none;
-    }
-
-    /* ─── SCROLLBAR ─────────────────────────────────────── */
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-    @media (max-width: 720px) {
-      header, nav { padding: 0 16px; }
-      main { padding: 20px 16px; }
-      .two-col, .two-col-wide { grid-template-columns: 1fr; }
+    @media (max-width: 700px) {
+      .masthead, .nav-bar, .content { padding-left: 20px; padding-right: 20px; }
+      .cols, .cols-asym { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="logo">ORDER<span>&amp;</span>BILLING</div>
-    <div class="header-status">
-      <div class="status-dot"></div>
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="brand">
+      <span>Order</span><em>&amp;</em><span>Billing</span>
+      <span class="brand-rule"></span>
+      <span class="brand-sub">Spring Boot Demo</span>
+    </div>
+    <div class="live-indicator">
+      <div class="dot"></div>
       <span>localhost:8080</span>
     </div>
   </header>
 
-  <nav id="tabs">
-    <button class="tab active" data-tab="users"><span class="tab-icon">◈</span>Users</button>
-    <button class="tab" data-tab="products"><span class="tab-icon">◉</span>Products</button>
-    <button class="tab" data-tab="orders"><span class="tab-icon">◆</span>Orders</button>
-    <button class="tab" data-tab="balance"><span class="tab-icon">◇</span>Balance</button>
+  <!-- Nav -->
+  <nav class="nav-bar">
+    <button class="nav-btn active" data-view="users">Users</button>
+    <button class="nav-btn" data-view="products">Products</button>
+    <button class="nav-btn" data-view="orders">Orders</button>
+    <button class="nav-btn" data-view="balance">Balance</button>
+    <button class="nav-btn" data-view="social">Social</button>
   </nav>
 
-  <main>
+  <!-- Main -->
+  <main class="content">
 
     <!-- USERS -->
-    <div class="panel active two-col" id="panel-users">
-      <div class="card">
-        <div class="card-title">Create User</div>
-        <div class="field"><label>Username</label><input id="u-name" type="text" placeholder="e.g. alice" /></div>
-        <div class="field"><label>Password (min 8 chars)</label><input id="u-pass" type="password" placeholder="••••••••" /></div>
-        <div class="field"><label>Email</label><input id="u-email" type="email" placeholder="alice@example.com" /></div>
-        <div class="field"><label>Starting Balance ($)</label><input id="u-bal" type="number" placeholder="1000" min="0" /></div>
-        <button class="btn btn-primary" id="btn-create-user">+ Create User</button>
+    <div class="view active" id="view-users">
+      <div class="section-head">
+        <h1 class="section-title">Users</h1>
+        <span class="section-count" id="user-count">— records</span>
       </div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-          <div class="card-title" style="margin:0;border:none;padding:0;">All Users</div>
-          <button class="btn btn-ghost btn-sm" id="btn-refresh-users">↻ Refresh</button>
+      <div class="cols">
+        <div class="panel">
+          <div class="panel-title">Create User</div>
+          <div class="field"><label>Username</label><input id="u-name" type="text" placeholder="alice" /></div>
+          <div class="field"><label>Password (min 8 chars)</label><input id="u-pass" type="password" placeholder="••••••••" /></div>
+          <div class="field"><label>Email</label><input id="u-email" type="email" placeholder="alice@example.com" /></div>
+          <div class="field"><label>Starting Balance</label><input id="u-bal" type="number" placeholder="1000" min="0" /></div>
+          <button class="btn btn-ink" id="btn-create-user">Create User</button>
         </div>
-        <div class="list" id="users-list"><div class="empty">No users yet</div></div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-header-title">All Users</span>
+            <button class="btn btn-ghost btn-sm" id="btn-refresh-users">↻ Refresh</button>
+          </div>
+          <div class="entries" id="users-list"><div class="empty">No users yet</div></div>
+        </div>
       </div>
     </div>
 
     <!-- PRODUCTS -->
-    <div class="panel two-col-wide" id="panel-products">
-      <div class="card">
-        <div class="card-title">Add Product</div>
-        <div class="field"><label>Product Name</label><input id="p-name" type="text" placeholder="e.g. Mechanical Keyboard" /></div>
-        <div class="field"><label>Stock Quantity</label><input id="p-qty" type="number" placeholder="10" min="1" /></div>
-        <div class="field"><label>Price ($)</label><input id="p-price" type="number" placeholder="149" min="0" /></div>
-        <button class="btn btn-primary" id="btn-create-product">+ Add Product</button>
+    <div class="view" id="view-products">
+      <div class="section-head">
+        <h1 class="section-title">Products</h1>
+        <span class="section-count" id="product-count">— records</span>
       </div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-          <div class="card-title" style="margin:0;border:none;padding:0;">Product Catalog</div>
-          <button class="btn btn-ghost btn-sm" id="btn-refresh-products">↻ Refresh</button>
+      <div class="cols-asym">
+        <div class="panel">
+          <div class="panel-title">Add Product</div>
+          <div class="field"><label>Name</label><input id="p-name" type="text" placeholder="Mechanical Keyboard" /></div>
+          <div class="field"><label>Stock Quantity</label><input id="p-qty" type="number" placeholder="10" min="1" /></div>
+          <div class="field"><label>Price ($)</label><input id="p-price" type="number" placeholder="149" min="0" /></div>
+          <button class="btn btn-ink" id="btn-create-product">Add to Catalog</button>
         </div>
-        <div class="list" id="products-list"><div class="empty">No products yet</div></div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-header-title">Product Catalog</span>
+            <button class="btn btn-ghost btn-sm" id="btn-refresh-products">↻ Refresh</button>
+          </div>
+          <div class="entries" id="products-list"><div class="empty">No products yet</div></div>
+        </div>
       </div>
     </div>
 
     <!-- ORDERS -->
-    <div class="panel two-col-wide" id="panel-orders">
-      <div class="card">
-        <div class="card-title">Place Order</div>
-        <div class="field">
-          <label>Select User</label>
-          <select id="o-user" class="field"><option value="">-- choose user --</option></select>
-        </div>
-        <div class="field">
-          <label>Order Items</label>
-          <div id="order-items-builder"></div>
-          <button class="btn btn-ghost btn-sm" id="btn-add-item" style="margin-top:8px;">+ Add Item</button>
-        </div>
-        <hr class="divider" />
-        <div class="summary-row"><span>Estimated Total</span><span class="value" id="est-total">$0</span></div>
-        <div class="summary-row" id="user-bal-row" style="display:none;"><span>User Balance</span><span class="value" id="user-bal-display">—</span></div>
-        <hr class="divider" />
-        <button class="btn btn-primary" id="btn-place-order">Place Order →</button>
+    <div class="view" id="view-orders">
+      <div class="section-head">
+        <h1 class="section-title">Place Order</h1>
       </div>
-      <div class="card">
-        <div class="card-title">Last Order Result</div>
-        <div id="order-result"><div class="empty">No order placed yet</div></div>
+      <div class="cols-asym">
+        <div class="panel">
+          <div class="panel-title">New Order</div>
+          <div class="field">
+            <label>Select User</label>
+            <select id="o-user"><option value="">— choose user —</option></select>
+          </div>
+          <div class="field">
+            <label>Items</label>
+            <div id="order-builder"></div>
+            <button class="btn btn-ghost btn-sm" id="btn-add-line" style="margin-top:8px;">+ Add Item</button>
+          </div>
+          <hr class="rule" />
+          <div class="summary-line"><span>Estimated Total</span><span class="val" id="est-total">$0</span></div>
+          <div class="summary-line" id="bal-row" style="display:none;"><span>User Balance</span><span class="val" id="bal-display">—</span></div>
+          <hr class="rule" />
+          <button class="btn btn-ink" id="btn-place-order">Place Order →</button>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Last Result</div>
+          <div id="order-result"><div class="empty">No order yet</div></div>
+        </div>
       </div>
     </div>
 
     <!-- BALANCE -->
-    <div class="panel two-col" id="panel-balance">
-      <div class="card">
-        <div class="card-title">Manage Balance</div>
-        <div class="field">
-          <label>Select User</label>
-          <select id="b-user"><option value="">-- choose user --</option></select>
+    <div class="view" id="view-balance">
+      <div class="section-head">
+        <h1 class="section-title">Balance</h1>
+      </div>
+      <div class="cols">
+        <div class="panel">
+          <div class="panel-title">Manage Balance</div>
+          <div class="field">
+            <label>Select User</label>
+            <select id="b-user"><option value="">— choose user —</option></select>
+          </div>
+          <div id="bal-hero-wrap"></div>
+          <div class="field"><label>Amount ($)</label><input id="b-amount" type="number" placeholder="500" min="1" /></div>
+          <div class="btn-row">
+            <button class="btn btn-ink" id="btn-deposit">+ Deposit</button>
+            <button class="btn btn-rust" id="btn-withdraw">− Withdraw</button>
+          </div>
         </div>
-        <div id="balance-hero-container"></div>
-        <div class="field"><label>Amount ($)</label><input id="b-amount" type="number" placeholder="e.g. 500" min="1" /></div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn btn-primary" id="btn-deposit">+ Deposit</button>
-          <button class="btn btn-danger" id="btn-withdraw">− Withdraw</button>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-header-title">All Balances</span>
+            <button class="btn btn-ghost btn-sm" id="btn-refresh-bal">↻ Refresh</button>
+          </div>
+          <div class="entries" id="bal-list"><div class="empty">No users</div></div>
         </div>
       </div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-          <div class="card-title" style="margin:0;border:none;padding:0;">User Balances</div>
-          <button class="btn btn-ghost btn-sm" id="btn-refresh-balances">↻ Refresh</button>
+    </div>
+
+    <!-- SOCIAL -->
+    <div class="view" id="view-social">
+      <div class="section-head">
+        <h1 class="section-title">Social</h1>
+        <span class="section-count">Friends &amp; Favourites</span>
+      </div>
+      <div class="cols">
+
+        <!-- Friends panel -->
+        <div class="panel">
+          <div class="panel-title">Friends</div>
+          <div class="field">
+            <label>Select User</label>
+            <select id="fr-user" onchange="onFrUserChange()"><option value="">— choose user —</option></select>
+          </div>
+          <div class="field">
+            <label>Add Friend</label>
+            <div style="display:flex;gap:8px;">
+              <select id="fr-friend" style="flex:1;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:10px 13px;font-family:var(--mono);font-size:13px;color:var(--ink);outline:none;appearance:none;">
+                <option value="">— choose friend —</option>
+              </select>
+              <button class="btn btn-ink" id="btn-add-friend">Add</button>
+            </div>
+          </div>
+          <hr class="rule" />
+          <div style="font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;">Current Friends</div>
+          <div class="entries" id="friends-list"><div class="empty">Select a user</div></div>
         </div>
-        <div class="list" id="balance-list"><div class="empty">No users</div></div>
+
+        <!-- Favourites panel -->
+        <div class="panel">
+          <div class="panel-title">Favourite Products</div>
+          <div class="field">
+            <label>Select User</label>
+            <select id="fav-user" onchange="onFavUserChange()"><option value="">— choose user —</option></select>
+          </div>
+          <div class="field">
+            <label>Add Favourite</label>
+            <div style="display:flex;gap:8px;">
+              <select id="fav-product" style="flex:1;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:10px 13px;font-family:var(--mono);font-size:13px;color:var(--ink);outline:none;appearance:none;">
+                <option value="">— choose product —</option>
+              </select>
+              <button class="btn btn-ink" id="btn-add-fav">Add</button>
+            </div>
+          </div>
+          <hr class="rule" />
+          <div style="font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;">Current Favourites</div>
+          <div class="entries" id="favs-list"><div class="empty">Select a user</div></div>
+        </div>
+
       </div>
     </div>
 
@@ -434,9 +651,10 @@
 
   <div id="toast"></div>
 
-  <!-- TypeScript source (transpiled at runtime) -->
-  <script id="ts-src" type="text/typescript">
-    // ─── TYPES ───────────────────────────────────────────────────────────────────
+  <!-- TypeScript source -->
+  <script id="ts" type="text/typescript">
+    // ─── Types ───────────────────────────────────────────────────────────────────
+
     interface User {
       id: number;
       username: string;
@@ -449,11 +667,6 @@
       name: string;
       amount: number;
       price: number;
-    }
-
-    interface OrderItemDTO {
-      productId: number;
-      quantity: number;
     }
 
     interface OrderItemResult {
@@ -474,12 +687,13 @@
       quantity: string;
     }
 
-    // ─── API HELPER ───────────────────────────────────────────────────────────────
+    // ─── API ─────────────────────────────────────────────────────────────────────
+
     async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
       const res = await fetch(path, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: body ? JSON.stringify(body) : undefined,
+        body: body != null ? JSON.stringify(body) : undefined,
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({})) as { message?: string };
@@ -488,284 +702,290 @@
       return res.json().catch(() => null) as Promise<T>;
     }
 
-    // ─── TOAST ────────────────────────────────────────────────────────────────────
+    // ─── Toast ───────────────────────────────────────────────────────────────────
+
     let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-    function toast(msg: string, type: "success" | "error" = "success"): void {
+    function toast(msg: string, type: "ok" | "err" = "ok"): void {
       const el = document.getElementById("toast")!;
       el.textContent = msg;
       el.className = `show ${type}`;
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
     }
 
-    // ─── UTILITIES ────────────────────────────────────────────────────────────────
-    const $el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
-    const $val = (id: string): string => ($el<HTMLInputElement>(id)).value.trim();
-    const $dis = (id: string, v: boolean): void => { ($el<HTMLButtonElement>(id)).disabled = v; };
+    // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-    // ─── STATE ────────────────────────────────────────────────────────────────────
+    const $  = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+    const $v = (id: string): string => ($<HTMLInputElement>(id)).value.trim();
+    const $d = (id: string, v: boolean): void => { ($<HTMLButtonElement>(id)).disabled = v; };
+    const esc = (s: string): string => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+    // ─── State ───────────────────────────────────────────────────────────────────
+
     let users: User[] = [];
     let products: Product[] = [];
     let orderRows: OrderRow[] = [{ productId: "", quantity: "" }];
-    let editingProductId: number | null = null;
+    let editingProduct: number | null = null;
 
-    // ─── TABS ─────────────────────────────────────────────────────────────────────
-    document.querySelectorAll<HTMLButtonElement>(".tab").forEach(tab => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        tab.classList.add("active");
-        document.getElementById(`panel-${tab.dataset.tab}`)?.classList.add("active");
+    // ─── Navigation ──────────────────────────────────────────────────────────────
+
+    document.querySelectorAll<HTMLButtonElement>(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`view-${btn.dataset.view}`)?.classList.add("active");
       });
     });
 
-    // ─── USERS ────────────────────────────────────────────────────────────────────
+    // ─── Users ───────────────────────────────────────────────────────────────────
+
     async function loadUsers(): Promise<void> {
       try {
         users = await api<User[]>("GET", "/user/all");
         renderUsers();
-        syncUserDropdowns();
-      } catch (e: unknown) {
-        toast((e as Error).message, "error");
-      }
+        syncDropdowns();
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
     }
 
     function renderUsers(): void {
-      const el = $el("users-list");
+      const el = $("users-list");
+      $("user-count").textContent = `${users.length} records`;
       if (!users.length) { el.innerHTML = '<div class="empty">No users yet</div>'; return; }
       el.innerHTML = users.map(u => `
-        <div class="list-item">
-          <div class="list-item-left">
-            <div class="list-item-name"><span class="id-badge">#${u.id}</span>${escHtml(u.username)}</div>
-            <div class="list-item-sub">${escHtml(u.email ?? "—")}</div>
+        <div class="entry">
+          <div class="entry-left">
+            <span class="entry-name"><span class="entry-id">#${u.id}</span>${esc(u.username)}</span>
+            <span class="entry-sub">${esc(u.email ?? "—")}</span>
           </div>
-          <span class="badge badge-green">$${u.accountBalance}</span>
+          <span class="chip chip-green">$${u.accountBalance}</span>
         </div>
       `).join("");
     }
 
-    function syncUserDropdowns(): void {
-      const opts = '<option value="">-- choose user --</option>' +
-        users.map(u => `<option value="${u.id}">#${u.id} ${escHtml(u.username)} ($${u.accountBalance})</option>`).join("");
-      $el<HTMLSelectElement>("o-user").innerHTML = opts;
-      $el<HTMLSelectElement>("b-user").innerHTML = opts;
-      renderBalanceList();
+    function syncDropdowns(): void {
+      const opts = '<option value="">— choose user —</option>' +
+        users.map(u =>
+          `<option value="${u.id}">#${u.id} ${esc(u.username)} ($${u.accountBalance})</option>`
+        ).join("");
+      $<HTMLSelectElement>("o-user").innerHTML = opts;
+      $<HTMLSelectElement>("b-user").innerHTML = opts;
+      $<HTMLSelectElement>("fr-user").innerHTML = opts;
+      $<HTMLSelectElement>("fav-user").innerHTML = opts;
+      // Repopulate friend candidate list (exclude already-selected user if any)
+      syncFriendCandidates();
+      // Repopulate product favourites dropdown
+      syncFavProducts();
+      renderBalList();
     }
 
-    $el("btn-create-user").addEventListener("click", async () => {
-      $dis("btn-create-user", true);
+    $("btn-create-user").addEventListener("click", async () => {
+      $d("btn-create-user", true);
       try {
-        const name = $val("u-name");
+        const name = $v("u-name");
         await api<User>("POST", "/user/add", {
           username: name,
-          password: $val("u-pass"),
-          email: $val("u-email"),
-          accountBalance: Number($val("u-bal")),
+          password: $v("u-pass"),
+          email: $v("u-email"),
+          accountBalance: Number($v("u-bal")),
         });
-        toast(`User "${name}" created ✓`);
-        ["u-name","u-pass","u-email","u-bal"].forEach(id => ($el<HTMLInputElement>(id)).value = "");
+        toast(`User "${name}" created`);
+        ["u-name","u-pass","u-email","u-bal"].forEach(id => ($<HTMLInputElement>(id)).value = "");
         await loadUsers();
-      } catch (e: unknown) { toast((e as Error).message, "error"); }
-      $dis("btn-create-user", false);
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
+      $d("btn-create-user", false);
     });
 
-    $el("btn-refresh-users").addEventListener("click", loadUsers);
+    $("btn-refresh-users").addEventListener("click", loadUsers);
 
-    // ─── PRODUCTS ─────────────────────────────────────────────────────────────────
+    // ─── Products ────────────────────────────────────────────────────────────────
+
     async function loadProducts(): Promise<void> {
       try {
         products = await api<Product[]>("GET", "/product/all");
         renderProducts();
         renderOrderBuilder();
-      } catch (e: unknown) { toast((e as Error).message, "error"); }
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
     }
 
     function renderProducts(): void {
-      const el = $el("products-list");
+      const el = $("products-list");
+      $("product-count").textContent = `${products.length} records`;
       if (!products.length) { el.innerHTML = '<div class="empty">No products yet</div>'; return; }
       el.innerHTML = products.map(p => `
-        <div class="list-item" style="flex-direction:column;align-items:stretch;" id="prod-row-${p.id}">
+        <div class="entry" style="flex-direction:column;align-items:stretch;" id="p-row-${p.id}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div class="list-item-left">
-              <div class="list-item-name"><span class="id-badge">#${p.id}</span>${escHtml(p.name)}</div>
-              <div class="list-item-sub">stock: ${p.amount}</div>
+            <div class="entry-left">
+              <span class="entry-name"><span class="entry-id">#${p.id}</span>${esc(p.name)}</span>
+              <span class="entry-sub">stock: ${p.amount}</span>
             </div>
-            <div class="product-actions">
-              <span class="badge badge-yellow">$${p.price}</span>
-              <button class="btn btn-ghost btn-sm" onclick="startEditPrice(${p.id},${p.price})">Edit</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">✕</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="chip chip-gold">$${p.price}</span>
+              <button class="btn btn-ghost btn-sm" onclick="startEdit(${p.id},${p.price})">Edit</button>
+              <button class="btn btn-ghost btn-sm" style="color:var(--rust);border-color:var(--rust);" onclick="delProduct(${p.id})">Remove</button>
             </div>
           </div>
-          <div class="inline-edit" id="edit-${p.id}" style="display:none;">
-            <input type="number" id="edit-inp-${p.id}" value="${p.price}" />
-            <button class="btn btn-primary btn-sm" onclick="savePrice(${p.id})">Save</button>
+          <div class="price-edit" id="pe-${p.id}" style="display:none;">
+            <input type="number" id="pe-inp-${p.id}" value="${p.price}" />
+            <button class="btn btn-ink btn-sm" onclick="saveEdit(${p.id})">Save</button>
             <button class="btn btn-ghost btn-sm" onclick="cancelEdit(${p.id})">Cancel</button>
           </div>
         </div>
       `).join("");
     }
 
-    function startEditPrice(id: number, price: number): void {
-      if (editingProductId !== null) cancelEdit(editingProductId);
-      editingProductId = id;
-      const row = document.getElementById(`edit-${id}`)!;
+    function startEdit(id: number, price: number): void {
+      if (editingProduct !== null) cancelEdit(editingProduct);
+      editingProduct = id;
+      const row = document.getElementById(`pe-${id}`)!;
       row.style.display = "flex";
-      const inp = $el<HTMLInputElement>(`edit-inp-${id}`);
-      inp.value = String(price);
-      inp.focus();
+      ($<HTMLInputElement>(`pe-inp-${id}`)).value = String(price);
+      ($<HTMLInputElement>(`pe-inp-${id}`)).focus();
     }
 
     function cancelEdit(id: number): void {
-      const row = document.getElementById(`edit-${id}`);
+      const row = document.getElementById(`pe-${id}`);
       if (row) row.style.display = "none";
-      editingProductId = null;
+      editingProduct = null;
     }
 
-    async function savePrice(id: number): Promise<void> {
-      const newPrice = $el<HTMLInputElement>(`edit-inp-${id}`).value;
+    async function saveEdit(id: number): Promise<void> {
+      const newPrice = ($<HTMLInputElement>(`pe-inp-${id}`)).value;
       try {
         await api("PUT", `/product/${id}/updateprice/${newPrice}`);
-        toast("Price updated ✓");
-        editingProductId = null;
+        toast("Price updated");
+        editingProduct = null;
         await loadProducts();
-      } catch (e: unknown) { toast((e as Error).message, "error"); }
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
     }
 
-    async function deleteProduct(id: number): Promise<void> {
+    async function delProduct(id: number): Promise<void> {
       try {
         await api("DELETE", `/product/delete/${id}`);
-        toast("Product deleted ✓");
+        toast("Product removed");
         await loadProducts();
-      } catch (e: unknown) { toast((e as Error).message, "error"); }
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
     }
 
-    // expose for inline onclick
     const W = window as Record<string, unknown>;
-    W.startEditPrice = startEditPrice;
-    W.cancelEdit = cancelEdit;
-    W.savePrice = savePrice;
-    W.deleteProduct = deleteProduct;
+    W.startEdit   = startEdit;
+    W.cancelEdit  = cancelEdit;
+    W.saveEdit    = saveEdit;
+    W.delProduct  = delProduct;
 
-    $el("btn-create-product").addEventListener("click", async () => {
-      $dis("btn-create-product", true);
+    $("btn-create-product").addEventListener("click", async () => {
+      $d("btn-create-product", true);
       try {
-        const name = $val("p-name");
+        const name = $v("p-name");
         await api<Product>("POST", "/product/add", {
           name,
-          amount: Number($val("p-qty")),
-          price:  Number($val("p-price")),
+          amount: Number($v("p-qty")),
+          price:  Number($v("p-price")),
         });
-        toast(`Product "${name}" added ✓`);
-        ["p-name","p-qty","p-price"].forEach(id => ($el<HTMLInputElement>(id)).value = "");
+        toast(`"${name}" added`);
+        ["p-name","p-qty","p-price"].forEach(id => ($<HTMLInputElement>(id)).value = "");
         await loadProducts();
-      } catch (e: unknown) { toast((e as Error).message, "error"); }
-      $dis("btn-create-product", false);
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
+      $d("btn-create-product", false);
     });
 
-    $el("btn-refresh-products").addEventListener("click", loadProducts);
+    $("btn-refresh-products").addEventListener("click", loadProducts);
 
-    // ─── ORDERS ───────────────────────────────────────────────────────────────────
+    // ─── Orders ──────────────────────────────────────────────────────────────────
+
     function renderOrderBuilder(): void {
-      const container = $el("order-items-builder");
-      container.innerHTML = orderRows.map((row, i) => `
-        <div class="order-row">
-          <select id="or-prod-${i}" class="${row.productId ? "filled" : ""}"
-            onchange="updateOrderRow(${i},'productId',this.value)">
-            <option value="">-- product --</option>
+      const el = $("order-builder");
+      el.innerHTML = orderRows.map((row, i) => `
+        <div class="order-line">
+          <select id="ol-p-${i}" onchange="setOrderField(${i},'productId',this.value)">
+            <option value="">— product —</option>
             ${products.map(p =>
-              `<option value="${p.id}" ${p.id === Number(row.productId) ? "selected" : ""}>${escHtml(p.name)} ($${p.price})</option>`
+              `<option value="${p.id}" ${p.id === Number(row.productId) ? "selected" : ""}>${esc(p.name)} ($${p.price})</option>`
             ).join("")}
           </select>
           <input type="number" value="${row.quantity}" placeholder="qty" min="1"
-            oninput="updateOrderRow(${i},'quantity',this.value)" />
+            oninput="setOrderField(${i},'quantity',this.value)" />
           ${orderRows.length > 1
-            ? `<button class="btn btn-danger btn-sm" onclick="removeOrderRow(${i})">✕</button>`
+            ? `<button class="btn btn-ghost btn-sm" onclick="removeOrderLine(${i})" style="color:var(--rust);">✕</button>`
             : ""}
         </div>
       `).join("");
-      recalcTotal();
+      recalc();
     }
 
-    function updateOrderRow(i: number, field: keyof OrderRow, value: string): void {
-      orderRows[i][field] = value;
-      const sel = document.getElementById(`or-prod-${i}`) as HTMLSelectElement | null;
-      if (sel) sel.className = value ? "filled" : "";
-      recalcTotal();
+    function setOrderField(i: number, field: keyof OrderRow, val: string): void {
+      orderRows[i][field] = val;
+      recalc();
     }
 
-    function removeOrderRow(i: number): void {
+    function removeOrderLine(i: number): void {
       orderRows.splice(i, 1);
       renderOrderBuilder();
     }
 
-    W.updateOrderRow = updateOrderRow;
-    W.removeOrderRow = removeOrderRow;
+    W.setOrderField   = setOrderField;
+    W.removeOrderLine = removeOrderLine;
 
-    function recalcTotal(): void {
-      const total = orderRows.reduce((sum, row) => {
-        const p = products.find(pr => pr.id === Number(row.productId));
-        return sum + (p ? p.price * (Number(row.quantity) || 0) : 0);
+    function recalc(): void {
+      const total = orderRows.reduce((s, r) => {
+        const p = products.find(pr => pr.id === Number(r.productId));
+        return s + (p ? p.price * (Number(r.quantity) || 0) : 0);
       }, 0);
-      const totalEl = $el("est-total");
-      totalEl.textContent = `$${total}`;
-      totalEl.style.color = total > 0 ? "var(--accent)" : "var(--muted)";
 
-      const userId = $el<HTMLSelectElement>("o-user").value;
-      const user = users.find(u => u.id === Number(userId));
-      const balRow = $el("user-bal-row");
+      const totEl = $("est-total");
+      totEl.textContent = `$${total}`;
+      totEl.style.color = total > 0 ? "var(--rust)" : "var(--dim)";
+
+      const uid = $<HTMLSelectElement>("o-user").value;
+      const user = users.find(u => u.id === Number(uid));
+      const brow = $("bal-row");
       if (user) {
-        balRow.style.display = "flex";
-        const bd = $el("user-bal-display");
+        brow.style.display = "flex";
+        const bd = $("bal-display");
         bd.textContent = `$${user.accountBalance}`;
-        bd.style.color = user.accountBalance >= total ? "var(--success)" : "var(--danger)";
+        bd.style.color = user.accountBalance >= total ? "var(--forest)" : "var(--rust)";
       } else {
-        balRow.style.display = "none";
+        brow.style.display = "none";
       }
     }
 
-    $el("o-user").addEventListener("change", recalcTotal);
+    $("o-user").addEventListener("change", recalc);
 
-    $el("btn-add-item").addEventListener("click", () => {
+    $("btn-add-line").addEventListener("click", () => {
       orderRows.push({ productId: "", quantity: "" });
       renderOrderBuilder();
     });
 
-    $el("btn-place-order").addEventListener("click", async () => {
-      const userId = $el<HTMLSelectElement>("o-user").value;
-      if (!userId) { toast("Select a user", "error"); return; }
-      const valid = orderRows.filter(r => r.productId && r.quantity);
-      if (!valid.length) { toast("Add at least one item with qty", "error"); return; }
+    $("btn-place-order").addEventListener("click", async () => {
+      const uid = $<HTMLSelectElement>("o-user").value;
+      if (!uid) { toast("Select a user first", "err"); return; }
+      const valid = orderRows.filter(r => r.productId && Number(r.quantity) > 0);
+      if (!valid.length) { toast("Add at least one item", "err"); return; }
 
-      $dis("btn-place-order", true);
+      $d("btn-place-order", true);
       try {
-        const items: OrderItemDTO[] = valid.map(r => ({
-          productId: Number(r.productId),
-          quantity: Number(r.quantity),
-        }));
-        const order = await api<OrderResult>("POST", `/order/add/${userId}`, { items });
-        toast(`Order #${order?.id} placed ✓`);
+        const items = valid.map(r => ({ productId: Number(r.productId), quantity: Number(r.quantity) }));
+        const order = await api<OrderResult>("POST", `/order/add/${uid}`, { items });
+        toast(`Order #${order?.id} placed`);
         renderOrderResult(order);
         orderRows = [{ productId: "", quantity: "" }];
         renderOrderBuilder();
         await loadUsers();
-      } catch (e: unknown) { toast((e as Error).message, "error"); }
-      $dis("btn-place-order", false);
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
+      $d("btn-place-order", false);
     });
 
     function renderOrderResult(order: OrderResult): void {
-      const accentColor = "var(--accent2)";
-      $el("order-result").innerHTML = `
-        <div class="order-result-id">ORDER #${order.id}</div>
-        <div class="order-result-total">$${order.orderTotal}</div>
-        <span class="badge" style="background:${accentColor}22;color:${accentColor};border:1px solid ${accentColor}44;display:inline-block;margin-bottom:16px;">
-          ${order.status ?? "PENDING"}
-        </span>
+      $("order-result").innerHTML = `
+        <div class="result-order-id">Order #${order.id}</div>
+        <div class="result-total">$${order.orderTotal}</div>
+        <span class="chip chip-ink" style="margin-bottom:16px;display:inline-flex;">${order.status ?? "PENDING"}</span>
         ${order.items?.length ? `
-          <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:12px 0 8px;">Items</div>
+          <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;margin:14px 0 8px;">Line Items</div>
           ${order.items.map(item => `
-            <div class="order-item-row">
-              <span>${escHtml(item.product?.name ?? `#${item.product?.id}`)} × ${item.quantity}</span>
+            <div class="result-item-row">
+              <span class="item-name">${esc(item.product?.name ?? `#${item.product?.id}`)} × ${item.quantity}</span>
               <span>$${item.priceAtPurchase}</span>
             </div>
           `).join("")}
@@ -773,81 +993,183 @@
       `;
     }
 
-    // ─── BALANCE ──────────────────────────────────────────────────────────────────
-    $el<HTMLSelectElement>("b-user").addEventListener("change", function() {
+    // ─── Balance ─────────────────────────────────────────────────────────────────
+
+    $<HTMLSelectElement>("b-user").addEventListener("change", function () {
       const user = users.find(u => u.id === Number(this.value)) ?? null;
-      renderBalanceHero(user);
-      renderBalanceList();
+      renderBalHero(user);
+      renderBalList();
     });
 
-    function renderBalanceHero(user: User | null): void {
-      $el("balance-hero-container").innerHTML = user ? `
-        <div class="balance-hero">
-          <span class="balance-hero-label">Current Balance</span>
-          <span class="balance-hero-value">$${user.accountBalance}</span>
+    function renderBalHero(user: User | null): void {
+      $("bal-hero-wrap").innerHTML = user ? `
+        <div class="bal-hero">
+          <div class="bal-label">Current Balance</div>
+          <div class="bal-value">$${user.accountBalance}</div>
         </div>
       ` : "";
     }
 
-    function renderBalanceList(): void {
-      const el = $el("balance-list");
+    function renderBalList(): void {
+      const el = $("bal-list");
       if (!users.length) { el.innerHTML = '<div class="empty">No users</div>'; return; }
-      const selectedId = Number($el<HTMLSelectElement>("b-user").value);
+      const selId = Number($<HTMLSelectElement>("b-user").value);
       el.innerHTML = users.map(u => `
-        <div class="list-item" style="cursor:pointer;
-          background:${u.id === selectedId ? "#dbeafe" : "var(--bg)"};
-          border-color:${u.id === selectedId ? "var(--accent)" : "var(--border)"};"
-          onclick="selectBalanceUser(${u.id})">
-          <span class="list-item-name"><span class="id-badge">#${u.id}</span>${escHtml(u.username)}</span>
-          <span style="font-family:var(--display);font-size:20px;
-            color:${u.accountBalance > 0 ? "var(--accent)" : "var(--danger)"};">$${u.accountBalance}</span>
+        <div class="entry"
+          style="cursor:pointer;${u.id === selId ? "background:var(--forest-pale);border-color:#c2dfcc;" : ""}"
+          onclick="pickBalUser(${u.id})">
+          <span class="entry-name"><span class="entry-id">#${u.id}</span>${esc(u.username)}</span>
+          <span style="font-family:var(--serif);font-size:20px;color:${u.accountBalance > 0 ? "var(--forest)" : "var(--rust)"};">$${u.accountBalance}</span>
         </div>
       `).join("");
     }
 
-    function selectBalanceUser(id: number): void {
-      $el<HTMLSelectElement>("b-user").value = String(id);
+    function pickBalUser(id: number): void {
+      $<HTMLSelectElement>("b-user").value = String(id);
       const user = users.find(u => u.id === id) ?? null;
-      renderBalanceHero(user);
-      renderBalanceList();
+      renderBalHero(user);
+      renderBalList();
     }
-    W.selectBalanceUser = selectBalanceUser;
+    W.pickBalUser = pickBalUser;
 
-    async function handleBalance(direction: "add" | "delete"): Promise<void> {
-      const userId = $el<HTMLSelectElement>("b-user").value;
-      const amount = $val("b-amount");
-      if (!userId || !amount) { toast("Select user and enter amount", "error"); return; }
-      $dis("btn-deposit", true); $dis("btn-withdraw", true);
+    async function handleBal(dir: "add" | "delete"): Promise<void> {
+      const uid = $<HTMLSelectElement>("b-user").value;
+      const amt = $v("b-amount");
+      if (!uid || !amt) { toast("Select user and enter amount", "err"); return; }
+      $d("btn-deposit", true); $d("btn-withdraw", true);
       try {
-        await api("PUT", `/user/${userId}/${direction}balance/${amount}`);
-        toast(direction === "add" ? `+$${amount} deposited ✓` : `-$${amount} withdrawn ✓`);
-        ($el<HTMLInputElement>("b-amount")).value = "";
+        await api("PUT", `/user/${uid}/${dir}balance/${amt}`);
+        toast(dir === "add" ? `+$${amt} deposited` : `-$${amt} withdrawn`);
+        ($<HTMLInputElement>("b-amount")).value = "";
         await loadUsers();
-        const user = users.find(u => u.id === Number(userId)) ?? null;
-        renderBalanceHero(user);
-      } catch (e: unknown) { toast((e as Error).message, "error"); }
-      $dis("btn-deposit", false); $dis("btn-withdraw", false);
+        const user = users.find(u => u.id === Number(uid)) ?? null;
+        renderBalHero(user);
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
+      $d("btn-deposit", false); $d("btn-withdraw", false);
     }
 
-    $el("btn-deposit").addEventListener("click",  () => handleBalance("add"));
-    $el("btn-withdraw").addEventListener("click", () => handleBalance("delete"));
-    $el("btn-refresh-balances").addEventListener("click", async () => { await loadUsers(); renderBalanceList(); });
+    $("btn-deposit").addEventListener("click",  () => handleBal("add"));
+    $("btn-withdraw").addEventListener("click", () => handleBal("delete"));
+    $("btn-refresh-bal").addEventListener("click", async () => { await loadUsers(); renderBalList(); });
 
-    // ─── ESCAPE HTML ──────────────────────────────────────────────────────────────
-    function escHtml(str: string): string {
-      return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    // ─── Social ──────────────────────────────────────────────────────────────────
+
+    interface UserWithRelations extends User {
+      friends?: User[];
+      favourites?: Product[];
     }
 
-    // ─── BOOT ─────────────────────────────────────────────────────────────────────
+    function syncFriendCandidates(): void {
+      const uid = Number($<HTMLSelectElement>("fr-user").value);
+      const sel = $<HTMLSelectElement>("fr-friend");
+      sel.innerHTML = '<option value="">— choose friend —</option>' +
+        users
+          .filter(u => u.id !== uid)
+          .map(u => `<option value="${u.id}">#${u.id} ${esc(u.username)}</option>`)
+          .join("");
+    }
+
+    function syncFavProducts(): void {
+      const sel = $<HTMLSelectElement>("fav-product");
+      sel.innerHTML = '<option value="">— choose product —</option>' +
+        products.map(p => `<option value="${p.id}">#${p.id} ${esc(p.name)} ($${p.price})</option>`).join("");
+    }
+
+    function onFrUserChange(): void {
+      syncFriendCandidates();
+      loadFriends();
+    }
+
+    function onFavUserChange(): void {
+      loadFavourites();
+    }
+
+    W.onFrUserChange  = onFrUserChange;
+    W.onFavUserChange = onFavUserChange;
+
+    async function loadFriends(): Promise<void> {
+      const uid = $<HTMLSelectElement>("fr-user").value;
+      const el = $("friends-list");
+      if (!uid) { el.innerHTML = '<div class="empty">Select a user</div>'; return; }
+      try {
+        const user = await api<UserWithRelations>("GET", `/user/${uid}`);
+        const friends: User[] = user.friends ?? [];
+        if (!friends.length) {
+          el.innerHTML = '<div class="empty">No friends yet</div>';
+        } else {
+          el.innerHTML = friends.map(f => `
+            <div class="entry">
+              <div class="entry-left">
+                <span class="entry-name"><span class="entry-id">#${f.id}</span>${esc(f.username)}</span>
+                <span class="entry-sub">${esc(f.email ?? "—")}</span>
+              </div>
+              <span class="chip chip-ink">friend</span>
+            </div>
+          `).join("");
+        }
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
+    }
+
+    async function loadFavourites(): Promise<void> {
+      const uid = $<HTMLSelectElement>("fav-user").value;
+      const el = $("favs-list");
+      if (!uid) { el.innerHTML = '<div class="empty">Select a user</div>'; return; }
+      try {
+        const user = await api<UserWithRelations>("GET", `/user/${uid}`);
+        const favs: Product[] = user.favourites ?? [];
+        if (!favs.length) {
+          el.innerHTML = '<div class="empty">No favourites yet</div>';
+        } else {
+          el.innerHTML = favs.map(p => `
+            <div class="entry">
+              <div class="entry-left">
+                <span class="entry-name"><span class="entry-id">#${p.id}</span>${esc(p.name)}</span>
+                <span class="entry-sub">stock: ${p.amount}</span>
+              </div>
+              <span class="chip chip-gold">$${p.price}</span>
+            </div>
+          `).join("");
+        }
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
+    }
+
+    $("btn-add-friend").addEventListener("click", async () => {
+      const uid      = $<HTMLSelectElement>("fr-user").value;
+      const friendId = $<HTMLSelectElement>("fr-friend").value;
+      if (!uid || !friendId) { toast("Select both user and friend", "err"); return; }
+      $d("btn-add-friend", true);
+      try {
+        await api("PUT", `/user/${uid}/addfriend/${friendId}`);
+        const friendName = users.find(u => u.id === Number(friendId))?.username ?? `#${friendId}`;
+        toast(`Friend "${friendName}" added`);
+        await loadFriends();
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
+      $d("btn-add-friend", false);
+    });
+
+    $("btn-add-fav").addEventListener("click", async () => {
+      const uid       = $<HTMLSelectElement>("fav-user").value;
+      const productId = $<HTMLSelectElement>("fav-product").value;
+      if (!uid || !productId) { toast("Select both user and product", "err"); return; }
+      $d("btn-add-fav", true);
+      try {
+        await api("PUT", `/user/${uid}/addfavourite/${productId}`);
+        const prodName = products.find(p => p.id === Number(productId))?.name ?? `#${productId}`;
+        toast(`"${prodName}" added to favourites`);
+        await loadFavourites();
+      } catch (e: unknown) { toast((e as Error).message, "err"); }
+      $d("btn-add-fav", false);
+    });
+
+    // ─── Boot ─────────────────────────────────────────────────────────────────────
     (async () => {
       await Promise.allSettled([loadUsers(), loadProducts()]);
     })();
   </script>
 
-  <!-- TS → JS transpiler bootstrap -->
   <script>
     (function () {
-      const src = document.getElementById("ts-src").textContent;
+      const src = document.getElementById("ts").textContent;
       const result = ts.transpileModule(src, {
         compilerOptions: { target: ts.ScriptTarget.ES2017, strict: false }
       });
